@@ -13,8 +13,10 @@ use esp_backtrace as _;
 use esp_hal::{
     clock::CpuClock,
     gpio::{Level, Output, OutputConfig},
+    i2c::master::{Config as I2cConfig, I2c},
     timer::timg::TimerGroup,
 };
+use esp_somfy::display::Display;
 use log::info;
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -38,6 +40,14 @@ async fn main(spawner: Spawner) -> ! {
     let _ = spawner;
 
     let mut led = Output::new(peripherals.GPIO25, Level::Low, OutputConfig::default());
+
+    let i2c = I2c::new(peripherals.I2C0, I2cConfig::default())
+        .expect("i2c config")
+        .with_sda(peripherals.GPIO21)
+        .with_scl(peripherals.GPIO22)
+        .into_async();
+    let mut display = Display::new(i2c).await;
+    display.show_text("Hello world!\nesp-somfy").await;
 
     loop {
         info!("Hello world!");
