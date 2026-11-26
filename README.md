@@ -1,5 +1,44 @@
 # esp-somfy
 
+Controls Somfy io-homecontrol blinds (paired with Situo io remotes) from a LilyGO T3 LoRa32 V1.6.1, by acting as an extra one-way (1W) remote per blind.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `iohome/` | io-homecontrol protocol, no hardware dependencies: `frame` (1W + 2W link layer), `crypto` (MAC, key wrap), `oneway` (commands, pairing) |
+| `firmware/` | ESP32 firmware: `board`, `sx1276` (radio), `storage` (identities in flash), `remote` (one identity per blind), `console` (serial commands) |
+| `firmware/src/bin/remote.rs` | the remote: serial commands → radio, logs received frames |
+| `firmware/src/bin/sniffer.rs` | logs every frame, shows it on the OLED |
+| `captures/` | raw serial logs of Situo presses |
+
+They're separate crates (not a workspace) because the firmware's `.cargo/config.toml` forces xtensa + `build-std`, which breaks host tests.
+
+## Development
+
+- Toolchain: `espup install`, then `. ~/export-esp.sh` before building.
+- Protocol tests (host): `cd iohome && cargo +nightly test`
+- Flash + monitor: `cd firmware && ESPFLASH_PORT=/dev/serial/by-id/usb-1a86_… cargo run --release --bin remote`
+- The boards are ESP32 rev v1.1; `firmware/.cargo/config.toml` sets `ESP_HAL_CONFIG_MIN_CHIP_REVISION="100"`.
+- rust-analyzer: the `esp` toolchain ships none; use nightly's (`rustup which --toolchain nightly rust-analyzer`).
+- Opening the serial port resets the board (auto-reset circuit), which skips the rest of each identity's reserved block of 32 sequence numbers.
+
+## Using the remote
+
+Commands on the serial console: `<blind> up | down | stop | my | <0-100> | pair | unpair`, blinds numbered from 1 (`2 down`, `1 80`). Positions are percent closed.
+
+To pair blind *n*: hold PROG on that blind's Situo until the blind jogs (release right away), then send `n pair`.
+
+## Protocol notes
+
+- 1W frame: `CTRL0 CTRL1 | dst(3) | src(3) | cmd | data | seq(2) | MAC(6)`; the SX1276 (IoHomeOn mode) adds and strips the CRC.
+- Execute (`cmd 00`): `01 43 <main param (2)> 00 00`, main param = percent × 2 (`c8 00` closed), `d2 00` stop/my. MAC covers cmd + those 6 bytes.
+- Each command goes out as 4 copies with the same seq, back to back.
+- Motors accept any seq higher than the last one from that remote and ignore equal, lower and wrapped (65535 → 0) ones. The firmware stops sending commands from `0xFF00`.
+- Pairing: remote sends `39` (remove controller) then `30` (add controller, key wrapped with the public transfer key, no MAC). Only motors in pairing mode react.
+- Holding PROG on a Situo sends: `39` + `30` (itself), then Somfy-private `20 02 03 05 NN` frames (NN counting up, then `ff`) and `2e` around 2 s, which opens the pairing window.
+- Each blind has its own motor/receiver; commands are broadcast (`00 00 3f`), so each blind needs its own remote identity.
+
 ## Hardware Overview
 
 (summarized by AI)

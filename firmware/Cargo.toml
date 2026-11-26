@@ -5,8 +5,12 @@ edition      = "2024"
 rust-version = "1.95"
 
 [[bin]]
-name = "esp-somfy"
-path = "./src/bin/main.rs"
+name = "remote"
+path = "./src/bin/remote.rs"
+
+[[bin]]
+name = "sniffer"
+path = "./src/bin/sniffer.rs"
 
 [dependencies]
 esp-hal = { version = "~1.2.2", features = ["esp32", "log-04", "unstable"] }
@@ -28,6 +32,10 @@ embedded-graphics = "0.8.2"
 embedded-hal = "1.0.0"
 embedded-hal-bus = "0.3.0"
 heapless = "0.9.4"
+embedded-hal-async = "1.0.0"
+embassy-futures = "0.1.2"
+esp-storage = { version = "0.10.0", features = ["esp32"] }
+iohome = { path = "../iohome" }
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]

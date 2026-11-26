@@ -1,0 +1,9 @@
+[package]
+name         = "iohome"
+version      = "0.1.0"
+edition      = "2024"
+description  = "io-homecontrol protocol: frames, crypto, 1W commands. No hardware dependencies."
+
+[dependencies]
+aes      = "0.8.4"
+heapless = "0.9.4"
