@@ -7,7 +7,7 @@ use esp_hal::{
     clock::CpuClock,
     gpio::{Input, InputConfig, Level, Output, OutputConfig},
     i2c::master::{Config as I2cConfig, I2c},
-    peripherals::{ADC1, FLASH, GPIO3, RNG, UART0},
+    peripherals::{ADC1, FLASH, GPIO3, RNG, UART0, WIFI},
     spi::master::{Config as SpiConfig, Spi},
     time::Rate,
     timer::timg::TimerGroup,
@@ -34,6 +34,7 @@ pub struct Board {
     pub flash: FLASH<'static>,
     pub rng: RNG<'static>,
     pub adc1: ADC1<'static>,
+    pub wifi: WIFI<'static>,
 }
 
 impl Board {
@@ -83,6 +84,7 @@ impl Board {
             flash: p.FLASH,
             rng: p.RNG,
             adc1: p.ADC1,
+            wifi: p.WIFI,
         }
     }
 }

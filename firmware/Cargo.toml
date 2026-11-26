@@ -3,19 +3,12 @@ name         = "esp-somfy"
 version      = "0.1.0"
 edition      = "2024"
 rust-version = "1.95"
-
-[[bin]]
-name = "remote"
-path = "./src/bin/remote.rs"
-
-[[bin]]
-name = "sniffer"
-path = "./src/bin/sniffer.rs"
+default-run  = "remote"
 
 [dependencies]
 esp-hal = { version = "~1.2.2", features = ["esp32", "log-04", "unstable"] }
 
-esp-rtos = { version = "0.4.0", features = ["embassy", "esp32", "log-04"] }
+esp-rtos = { version = "0.4.0", features = ["embassy", "esp-alloc", "esp-radio", "esp32", "log-04"] }
 
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32", "log-04"] }
 log                    = "0.4.27"
@@ -25,17 +18,20 @@ embassy-time     = { version = "0.5.0", features = ["log"] }
 esp-backtrace    = { version = "0.20.0", features = ["esp32", "panic-handler", "println"] }
 esp-println      = { version = "0.18.0", features = ["esp32", "log-04"] }
 
-critical-section = "1.2.0"
-static_cell      = "2.1.1"
-ssd1306 = { version = "0.10.0", features = ["async"] }
-embedded-graphics = "0.8.2"
-embedded-hal = "1.0.0"
-embedded-hal-bus = "0.3.0"
-heapless = "0.9.4"
+critical-section   = "1.2.0"
+embassy-futures    = "0.1.2"
+embassy-net        = { version = "0.9.1", features = ["dhcpv4", "log", "medium-ethernet", "proto-ipv4", "tcp", "udp"] }
+embedded-graphics  = "0.8.2"
+embedded-hal       = "1.0.0"
 embedded-hal-async = "1.0.0"
-embassy-futures = "0.1.2"
-esp-storage = { version = "0.10.0", features = ["esp32"] }
-iohome = { path = "../iohome" }
+embedded-hal-bus   = "0.3.0"
+esp-alloc          = { version = "0.11.0", features = ["esp32"] }
+esp-radio          = { version = "1.0.0-beta.1", features = ["esp-alloc", "esp32", "log-04", "unstable", "wifi"] }
+esp-storage        = { version = "0.10.0", features = ["esp32"] }
+heapless           = "0.9.4"
+iohome             = { path = "../iohome" }
+ssd1306            = { version = "0.10.0", features = ["async"] }
+static_cell        = "2.1.1"
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]

@@ -73,7 +73,8 @@ impl Console {
     }
 }
 
-fn parse(line: &str) -> Option<Request> {
+/// Parses one command line (`<blind> <action>`), as typed on the console.
+pub fn parse(line: &str) -> Option<Request> {
     let mut words = line.split_whitespace();
     let blind = words.next()?.parse::<usize>().ok()?;
     let action = parse_action(words.next()?)?;

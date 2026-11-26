@@ -6,3 +6,4 @@ pub mod display;
 pub mod remote;
 pub mod storage;
 pub mod sx1276;
+pub mod wifi;
