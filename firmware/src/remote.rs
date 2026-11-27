@@ -84,6 +84,21 @@ impl Remotes {
     pub async fn send(&mut self, radio: &mut Radio, request: Request) {
         let remote = &mut self.remotes[request.blind];
         remote.send(radio, &mut self.storage, request.action).await;
+
+        if let Request {
+            action: Action::Command(Command::Position(percent)),
+            ..
+        } = request
+        {
+            remote.position = Some(percent);
+        }
+    }
+
+    pub fn positions(&self) -> alloc::vec::Vec<u8> {
+        self.remotes
+            .iter()
+            .map(|r| r.position.unwrap_or(100))
+            .collect()
     }
 }
 
@@ -94,6 +109,7 @@ pub struct Remote {
     next_sequence: u16,
     /// `next_sequence` may go up to (not including) this without saving first.
     reserved_until: u16,
+    pub position: Option<u8>,
 }
 
 impl Remote {
@@ -107,6 +123,7 @@ impl Remote {
             },
             next_sequence: saved.sequence,
             reserved_until: saved.sequence,
+            position: None,
         }
     }
 

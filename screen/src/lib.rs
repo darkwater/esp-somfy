@@ -12,13 +12,14 @@ extern crate std;
 #[cfg(feature = "term")]
 pub mod term;
 
-use alloc::string::String;
+use alloc::{string::String, vec::Vec};
 use core::fmt::Write;
 
 use embedded_graphics::{
     mono_font::{MonoTextStyle, ascii::FONT_6X10},
     pixelcolor::BinaryColor,
     prelude::*,
+    primitives::{PrimitiveStyle, Rectangle, StyledDrawable},
     text::{Baseline, Text},
 };
 
@@ -27,14 +28,21 @@ pub const HEIGHT: u32 = 64;
 
 /// Everything that ends up on the display.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Screen {
+pub enum Screen {
+    #[default]
+    Empty,
+
     /// Drawn from the top left in a 6×10 font: 21 columns × 6 lines fit.
-    pub text: String,
+    Text(String),
+
+    Blinds {
+        positions: Vec<u8>,
+    },
 }
 
 impl Screen {
     pub fn text(text: impl Into<String>) -> Self {
-        Self { text: text.into() }
+        Self::Text(text.into())
     }
 
     /// A received 1W frame split into its fields (21 columns × 6 lines):
@@ -78,15 +86,40 @@ impl Screen {
             write_hex(&mut text, mac);
         }
 
-        Self { text }
+        Self::Text(text)
     }
 
     /// Clears `target` and draws the whole screen onto it.
     pub fn draw<D: DrawTarget<Color = BinaryColor>>(&self, target: &mut D) -> Result<(), D::Error> {
-        let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
+        let text_style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
+        let fill_style = PrimitiveStyle::with_fill(BinaryColor::On);
 
         target.clear(BinaryColor::Off)?;
-        Text::with_baseline(&self.text, Point::zero(), style, Baseline::Top).draw(target)?;
+
+        match self {
+            Self::Empty => {}
+            Self::Text(text) => {
+                Text::with_baseline(text, Point::zero(), text_style, Baseline::Top).draw(target)?;
+            }
+            Self::Blinds { positions } => {
+                let gap = 4;
+                let width = target.bounding_box().size.width + gap;
+                let height = target.bounding_box().size.height;
+
+                for (idx, &pos) in positions.iter().enumerate() {
+                    let start = idx as u32 * width / positions.len() as u32;
+                    let end = (idx as u32 + 1) * width / positions.len() as u32 - gap;
+                    let y = pos as u32 * target.bounding_box().size.height / 100;
+                    let rect = Rectangle::new(
+                        Point::new(start as i32, y as i32),
+                        Size::new(end - start, height - y),
+                    );
+
+                    rect.draw_styled(&fill_style, target)?;
+                }
+            }
+        }
+
         Ok(())
     }
 }

@@ -80,5 +80,8 @@ async fn show_status(display: &mut Display, remotes: &Remotes, last: Option<Requ
     if let Some(Request { blind, action }) = last {
         let _ = write!(text, "\nsent {}:\n{action:?}", blind + 1);
     }
-    display.show(&Screen { text }).await;
+
+    display
+        .show(&Screen::Blinds { positions: remotes.positions() })
+        .await;
 }
