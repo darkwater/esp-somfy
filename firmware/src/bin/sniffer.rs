@@ -14,6 +14,7 @@ use embassy_time::Instant;
 use esp_backtrace as _;
 use esp_somfy::board::Board;
 use log::info;
+use screen::Screen;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -28,7 +29,9 @@ async fn main(_spawner: Spawner) -> ! {
     let mut radio = board.radio;
 
     radio.listen();
-    display.show_text("Listening on\n868.95 MHz").await;
+    display
+        .show(&Screen::text("Listening on\n868.95 MHz"))
+        .await;
 
     let mut count: u32 = 0;
     loop {
@@ -39,6 +42,6 @@ async fn main(_spawner: Spawner) -> ! {
         count += 1;
         info!("{time:8}ms #{count} len={len} {frame:02x?}");
 
-        display.show_frame(count, frame).await;
+        display.show(&Screen::frame(count, frame)).await;
     }
 }

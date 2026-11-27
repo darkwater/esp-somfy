@@ -10,6 +10,9 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
+extern crate alloc;
+
+use alloc::string::String;
 use core::fmt::Write;
 
 use embassy_executor::Spawner;
@@ -23,6 +26,7 @@ use esp_somfy::{
     storage::Storage,
 };
 use log::info;
+use screen::Screen;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -69,12 +73,12 @@ async fn main(_spawner: Spawner) -> ! {
 
 #[allow(clippy::large_stack_frames, reason = "the display driver's futures are large")]
 async fn show_status(display: &mut Display, remotes: &Remotes, last: Option<Request>) {
-    let mut text = heapless::String::<160>::new();
+    let mut text = String::new();
     for (i, remote) in remotes.iter().enumerate() {
         let _ = writeln!(text, "{} {} seq {:04x}", i + 1, remote.address(), remote.next_sequence());
     }
     if let Some(Request { blind, action }) = last {
         let _ = write!(text, "\nsent {}:\n{action:?}", blind + 1);
     }
-    display.show_text(&text).await;
+    display.show(&Screen { text }).await;
 }

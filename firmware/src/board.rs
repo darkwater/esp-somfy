@@ -38,9 +38,10 @@ pub struct Board {
 }
 
 impl Board {
-    /// Sets up logging, the clock, Embassy, the display and the radio.
+    /// Sets up logging, the heap, the clock, Embassy, the display and the radio.
     pub async fn init() -> Self {
         esp_println::logger::init_logger_from_env();
+        esp_alloc::heap_allocator!(size: 64 * 1024);
 
         let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
         let p = esp_hal::init(config);

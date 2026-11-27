@@ -21,7 +21,6 @@ esp-println      = { version = "0.18.0", features = ["esp32", "log-04"] }
 critical-section   = "1.2.0"
 embassy-futures    = "0.1.2"
 embassy-net        = { version = "0.9.1", features = ["dhcpv4", "log", "medium-ethernet", "proto-ipv4", "tcp", "udp"] }
-embedded-graphics  = "0.8.2"
 embedded-hal       = "1.0.0"
 embedded-hal-async = "1.0.0"
 embedded-hal-bus   = "0.3.0"
@@ -30,6 +29,7 @@ esp-radio          = { version = "1.0.0-beta.1", features = ["esp-alloc", "esp32
 esp-storage        = { version = "0.10.0", features = ["esp32"] }
 heapless           = "0.9.4"
 iohome             = { path = "../iohome" }
+screen             = { path = "../screen", default-features = false }
 ssd1306            = { version = "0.10.0", features = ["async"] }
 static_cell        = "2.1.1"
 

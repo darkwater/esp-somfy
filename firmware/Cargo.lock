@@ -1056,7 +1056,6 @@ dependencies = [
  "embassy-futures",
  "embassy-net",
  "embassy-time",
- "embedded-graphics",
  "embedded-hal 1.0.0",
  "embedded-hal-async",
  "embedded-hal-bus",
@@ -1071,6 +1070,7 @@ dependencies = [
  "heapless 0.9.4",
  "iohome",
  "log",
+ "screen",
  "ssd1306",
  "static_cell",
 ]
@@ -1888,6 +1888,13 @@ name = "scoped-tls"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e1cf6437eb19a8f4a6cc0f7dca544973b0b78843adbfeb3683d1a94a0024a294"
+
+[[package]]
+name = "screen"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+]
 
 [[package]]
 name = "sdio"
