@@ -1989,11 +1989,14 @@ dependencies = [
 name = "sniffer"
 version = "0.1.0"
 dependencies = [
+ "critical-section",
  "embassy-executor",
+ "embassy-futures",
  "embassy-time",
  "esp-backtrace",
  "esp-bootloader-esp-idf",
  "esp-hal",
+ "esp-println",
  "esp-rtos",
  "log",
  "screen",
@@ -2152,6 +2155,7 @@ dependencies = [
  "esp-radio",
  "esp-rtos",
  "esp-storage",
+ "heapless 0.9.4",
  "log",
  "screen",
  "ssd1306",

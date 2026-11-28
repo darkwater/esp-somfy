@@ -3,6 +3,7 @@
 #![no_std]
 
 pub mod board;
+pub mod console;
 pub mod display;
 pub mod nvs;
 pub mod sx1276;

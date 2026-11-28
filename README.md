@@ -9,9 +9,9 @@ Controls Somfy io-homecontrol blinds (paired with Situo io remotes) from a LilyG
 | `iohome/` | io-homecontrol protocol, no hardware dependencies: `frame` (1W + 2W link layer), `crypto` (MAC, key wrap), `oneway` (commands, pairing) |
 | `screen/` | what the OLED shows: `Screen` (the whole display state) and how it's drawn; previews in the terminal (kitty graphics) |
 | `firmware/` | ESP32 firmware workspace |
-| `firmware/t3/` | shared T3 board support: `board`, `sx1276` (radio), `display`, `wifi`, `nvs` (raw flash partition) |
+| `firmware/t3/` | shared T3 board support: `board`, `sx1276` (radio, FSK/OOK, io-homecontrol or continuous mode), `display`, `console` (serial line input), `wifi`, `nvs` (raw flash partition) |
 | `firmware/somfy/` | the remote: serial commands → radio, logs received frames; `remote` (one identity per blind), `storage` (identities in flash), `console` (serial commands) |
-| `firmware/sniffer/` | logs every frame, shows it on the OLED |
+| `firmware/sniffer/` | general 868 MHz receiver, modes picked on the serial console: `sweep` (RSSI across a range, peak hold on the OLED), `raw` (demodulated pulse timings on an RSSI trigger, symbol rate guess), `iohome` (1W frames) |
 | `captures/` | raw serial logs of Situo presses |
 
 There are two workspaces: the host one at the root (`iohome`, `screen`) and `firmware/`, whose `.cargo/config.toml` forces xtensa + `build-std`, which would break host tests.

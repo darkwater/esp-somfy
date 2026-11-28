@@ -16,6 +16,21 @@ fn main() {
             ]),
             Screen::frame(3, &[0x01, 0x02, 0x03]),
             Screen::Blinds { positions: vec![48, 58] },
+            Screen::Spectrum {
+                title: "868.30 -54dBm fl-112".into(),
+                live: (0..128)
+                    .map(|x| {
+                        if (78..81).contains(&x) {
+                            -70
+                        } else {
+                            -112 - (x % 3)
+                        }
+                    })
+                    .collect(),
+                peak: (0..128)
+                    .map(|x| if (77..82).contains(&x) { -54 } else { -106 })
+                    .collect(),
+            },
         ],
     };
 

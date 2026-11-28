@@ -7,24 +7,29 @@ use esp_hal::{
     clock::CpuClock,
     gpio::{Input, InputConfig, Level, Output, OutputConfig},
     i2c::master::{Config as I2cConfig, I2c},
-    peripherals::{ADC1, FLASH, GPIO3, RNG, UART0, WIFI},
+    peripherals::{ADC1, FLASH, GPIO3, GPIO32, RNG, UART0, WIFI},
     spi::master::{Config as SpiConfig, Spi},
     time::Rate,
     timer::timg::TimerGroup,
 };
 
-use crate::{display::Display, sx1276::Sx1276};
+use crate::{
+    display::Display,
+    sx1276::{RadioConfig, Sx1276},
+};
 
-/// io-homecontrol channel 2, the only one 1W uses.
-pub const FREQ_1W: u32 = 868_950_000;
+/// What [`Board::init`] sets the CPU to; also the rate of the cycle counter.
+pub const CPU_HZ: u32 = 240_000_000;
 
 pub type Radio =
     Sx1276<ExclusiveDevice<Spi<'static, Blocking>, Output<'static>, NoDelay>, Input<'static>>;
 
 pub struct Board {
     pub display: Display,
-    /// Initialized for 1W, in standby.
+    /// Initialized for io-homecontrol 1W, in standby.
     pub radio: Radio,
+    /// The radio's demodulated data output in continuous mode.
+    pub radio_dio2: GPIO32<'static>,
     /// Held high; dropping it could let the radio fall back into reset.
     _radio_reset: Output<'static>,
 
@@ -43,13 +48,13 @@ impl Board {
         esp_println::logger::init_logger_from_env();
         esp_alloc::heap_allocator!(size: 64 * 1024);
 
-        let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
+        let config = esp_hal::Config::default().with_cpu_clock(CpuClock::_240MHz);
         let p = esp_hal::init(config);
 
         let timg0 = TimerGroup::new(p.TIMG0);
         esp_rtos::start(timg0.timer0, p.FROM_CPU_INTR0);
 
-        let i2c = I2c::new(p.I2C0, I2cConfig::default())
+        let i2c = I2c::new(p.I2C0, I2cConfig::default().with_frequency(Rate::from_khz(400)))
             .expect("i2c config")
             .with_sda(p.GPIO21)
             .with_scl(p.GPIO22)
@@ -74,11 +79,12 @@ impl Board {
         let version = radio.version();
         log::info!("SX1276 version: {version:#04x}");
         assert_eq!(version, 0x12, "SX1276 not found");
-        radio.init(FREQ_1W);
+        radio.init(&RadioConfig::IOHOME_1W);
 
         Self {
             display,
             radio,
+            radio_dio2: p.GPIO32,
             _radio_reset: rst,
             uart0: p.UART0,
             uart0_rx: p.GPIO3,

@@ -15,3 +15,7 @@ esp-rtos               = { workspace = true }
 log                    = { workspace = true }
 screen                 = { workspace = true }
 t3                     = { workspace = true }
+
+critical-section = { workspace = true }
+embassy-futures  = { workspace = true }
+esp-println      = { workspace = true }

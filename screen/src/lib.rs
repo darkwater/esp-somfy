@@ -38,7 +38,18 @@ pub enum Screen {
     Blinds {
         positions: Vec<u8>,
     },
+
+    /// RSSI (dBm) per frequency bin, one pixel column each, under a line of text: `live` as
+    /// bars, `peak` as dots. The vertical scale is [`SPECTRUM_DBM`].
+    Spectrum {
+        title: String,
+        live: Vec<i16>,
+        peak: Vec<i16>,
+    },
 }
+
+/// The dBm range a [`Screen::Spectrum`] covers, bottom to top.
+pub const SPECTRUM_DBM: (i16, i16) = (-125, -35);
 
 impl Screen {
     pub fn text(text: impl Into<String>) -> Self {
@@ -100,6 +111,27 @@ impl Screen {
             Self::Empty => {}
             Self::Text(text) => {
                 Text::with_baseline(text, Point::zero(), text_style, Baseline::Top).draw(target)?;
+            }
+            Self::Spectrum { title, live, peak } => {
+                Text::with_baseline(title, Point::zero(), text_style, Baseline::Top)
+                    .draw(target)?;
+
+                let bottom = HEIGHT as i32 - 1;
+                let top = 11;
+                let y = |dbm: i16| {
+                    let (lo, hi) = SPECTRUM_DBM;
+                    let dbm = dbm.clamp(lo, hi) as i32;
+                    bottom - (dbm - lo as i32) * (bottom - top) / (hi - lo) as i32
+                };
+
+                for (x, &dbm) in live.iter().enumerate().take(WIDTH as usize) {
+                    let y = y(dbm);
+                    Rectangle::new(Point::new(x as i32, y), Size::new(1, (bottom - y + 1) as u32))
+                        .draw_styled(&fill_style, target)?;
+                }
+                for (x, &dbm) in peak.iter().enumerate().take(WIDTH as usize) {
+                    Pixel(Point::new(x as i32, y(dbm)), BinaryColor::On).draw(target)?;
+                }
             }
             Self::Blinds { positions } => {
                 let gap = 4;
