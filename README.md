@@ -54,7 +54,12 @@ Worked out from sniffer `raw` mode captures (kept local, in `captures/buva/`); `
 - Panel → unit, setting (1–4): `24 xx 02 01 <setting> 00 …`
 - Unit → panel, ~350 ms later: `3b xx 07 04 <setting> <level> 02 06 00 …`, level `0a` / `18` / `22` / `4b` for settings 1–4.
 - No counter or rolling code seen: the panel sends byte-identical frames for the same setting minutes apart.
-- Other senders on the same channel (`ac`→`15`, `d6`→`3c`, `77`, `8f`, …) are probably neighbours' systems.
+- The panel re-sends its current setting every 60 s on its own (same `set` frame, new byte 1); the unit answers those too. The unit was never seen transmitting unprompted.
+- Other senders on the same channel (`ac`→`15`, `d6`→`3c`, `61`, `0e`, `c3`, `77`, `8f`, …) are ~30 dB weaker: probably neighbours' systems. Many of them transmit on a ~1 s grid.
+
+Open questions: FSK deviation (needed to transmit); the exact sync word (captures start at the RSSI trigger, mid-preamble); where the per-sender CRC seeds come from; what `02 06` and the level byte mean; whether the panel would adopt a setting sent by someone else, given its 60 s refresh. Ideas: send `set 4` as the panel and watch the next refresh and the unit's reply, or send a status frame as the unit and see if the panel follows.
+
+Workflow: flash the sniffer to the board, then `python3 -u tools/console.py <port> <seconds> "raw 868.455 fsk 100 -65" > captures/buva/<name>.log` (`-65` dBm only catches our own pair; leave it out for the neighbours too), then `python3 tools/buva/decode.py captures/buva/<name>.log`.
 
 ## Hardware Overview
 

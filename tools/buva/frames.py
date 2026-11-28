@@ -20,7 +20,10 @@ def captures(path):
             caps[cur] = (int(m.group(1)), int(m.group(3)), [])
             continue
         if cur is not None and re.match(r"^[+-]\d", line):
-            caps[cur][2].extend((t[0] == "+", int(t[1:])) for t in line.split())
+            # Serial output occasionally drops or mangles characters; skip what doesn't parse.
+            caps[cur][2].extend(
+                (t[0] == "+", int(t[1:])) for t in line.split() if re.fullmatch(r"[+-]\d+", t)
+            )
         elif "INFO" in line:
             cur = None
     return caps
