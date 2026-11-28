@@ -12,7 +12,8 @@ Controls Somfy io-homecontrol blinds (paired with Situo io remotes) from a LilyG
 | `firmware/t3/` | shared T3 board support: `board`, `sx1276` (radio, FSK/OOK, io-homecontrol or continuous mode), `display`, `console` (serial line input), `wifi`, `nvs` (raw flash partition) |
 | `firmware/somfy/` | the remote: serial commands → radio, logs received frames; `remote` (one identity per blind), `storage` (identities in flash), `console` (serial commands) |
 | `firmware/sniffer/` | general 868 MHz receiver, modes picked on the serial console: `sweep` (RSSI across a range, peak hold on the OLED), `raw` (demodulated pulse timings on an RSSI trigger, symbol rate guess), `iohome` (1W frames) |
-| `captures/` | raw serial logs of Situo presses |
+| `captures/` | raw serial logs of Situo presses (`captures/buva/` holds local, uncommitted sniffer logs) |
+| `tools/buva/` | host-side decoding of `raw` captures: `frames.py` (pulses → bits), `decode.py` (frames + CRC check), `crcsearch.py` |
 
 There are two workspaces: the host one at the root (`iohome`, `screen`) and `firmware/`, whose `.cargo/config.toml` forces xtensa + `build-std`, which would break host tests.
 
@@ -41,6 +42,19 @@ To pair blind *n*: hold PROG on that blind's Situo until the blind jogs (release
 - Pairing: remote sends `39` (remove controller) then `30` (add controller, key wrapped with the public transfer key, no MAC). Only motors in pairing mode react.
 - Holding PROG on a Situo sends: `39` + `30` (itself), then Somfy-private `20 02 03 05 NN` frames (NN counting up, then `ff`) and `2e` around 2 s, which opens the pairing window.
 - Each blind has its own motor/receiver; commands are broadcast (`00 00 3f`), so each blind needs its own remote identity.
+
+## Buva RF (BoxStream ventilation)
+
+Worked out from sniffer `raw` mode captures (kept local, in `captures/buva/`); `python3 tools/buva/decode.py <log>` decodes them.
+
+- 868.455 MHz, FSK, 100 kchip/s Manchester (50 kbit/s); ~5 ms per frame. Captured with 100 kHz RX bandwidth; deviation not measured yet.
+- Preamble `1010…` chips, then (Manchester, chip pair `10` = 0, `01` = 1) zeros, then `1011`, then 15 bytes MSB first: 13 data + CRC.
+- CRC-16, poly `0x1021`, MSB first, over the 13 data bytes, no final XOR, but the initial value is different per sender (ours: panel `0x2c81`, BoxStream `0x8028`). Where it comes from is unknown; frames from one sender always check out with the same one.
+- Byte 0 identifies the sender; byte 1 is `fa` in the first frame of a burst and random in the repeat ~180 ms later.
+- Panel → unit, setting (1–4): `24 xx 02 01 <setting> 00 …`
+- Unit → panel, ~350 ms later: `3b xx 07 04 <setting> <level> 02 06 00 …`, level `0a` / `18` / `22` / `4b` for settings 1–4.
+- No counter or rolling code seen: the panel sends byte-identical frames for the same setting minutes apart.
+- Other senders on the same channel (`ac`→`15`, `d6`→`3c`, `77`, `8f`, …) are probably neighbours' systems.
 
 ## Hardware Overview
 

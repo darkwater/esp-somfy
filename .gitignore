@@ -27,3 +27,7 @@ target/
 
 # Local secrets (Wi-Fi credentials, see firmware/src/wifi.rs)
 .env
+
+# Raw sniffer captures stay local
+captures/buva/
+__pycache__/
