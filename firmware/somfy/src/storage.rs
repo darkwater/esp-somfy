@@ -1,15 +1,12 @@
 //! Persists our remote identities and their sequence counters in flash.
 //!
-//! Uses the start of the `nvs` data partition directly (nothing else on this firmware uses NVS).
+//! Uses the start of the `nvs` data partition directly (see [`t3::nvs`]).
 //! One slot per identity, [`SLOT_SIZE`] bytes apart, each:
 //! magic(4) | address(3) | key(16) | sequence(2, BE).
 
-use esp_bootloader_esp_idf::partitions::{
-    self, DataPartitionSubType, PARTITION_TABLE_MAX_LEN, PartitionType,
-};
 use esp_hal::peripherals::FLASH;
-use esp_storage::FlashStorage;
 use iohome::{crypto::Key, frame::Address};
+use t3::nvs::Nvs;
 
 /// Bump the last byte when the layout changes.
 const MAGIC: [u8; 4] = *b"SMF1";
@@ -25,31 +22,17 @@ pub struct Saved {
 }
 
 pub struct Storage {
-    flash: FlashStorage<'static>,
-    /// Offset of the `nvs` partition in flash.
-    offset: u32,
+    nvs: Nvs,
 }
 
 impl Storage {
     pub fn new(flash: FLASH<'static>) -> Self {
-        let mut flash = FlashStorage::new(flash);
-
-        let mut table = [0; PARTITION_TABLE_MAX_LEN];
-        let nvs = partitions::read_partition_table(&mut flash, &mut table)
-            .expect("read partition table")
-            .find_partition(PartitionType::Data(DataPartitionSubType::Nvs))
-            .expect("parse partition table")
-            .expect("no nvs partition");
-        let offset = nvs.offset();
-
-        Self { flash, offset }
+        Self { nvs: Nvs::new(flash) }
     }
 
     pub fn load(&mut self, slot: usize) -> Option<Saved> {
         let mut buf = [0; LEN];
-        self.flash
-            .read(self.slot_offset(slot), &mut buf)
-            .expect("flash read");
+        self.nvs.read(slot_offset(slot), &mut buf);
 
         if buf[..4] != MAGIC {
             return None;
@@ -71,12 +54,10 @@ impl Storage {
         buf[7..23].copy_from_slice(&saved.key.0);
         buf[23..25].copy_from_slice(&saved.sequence.to_be_bytes());
 
-        self.flash
-            .write(self.slot_offset(slot), &buf)
-            .expect("flash write");
+        self.nvs.write(slot_offset(slot), &buf);
     }
+}
 
-    fn slot_offset(&self, slot: usize) -> u32 {
-        self.offset + slot as u32 * SLOT_SIZE
-    }
+fn slot_offset(slot: usize) -> u32 {
+    slot as u32 * SLOT_SIZE
 }

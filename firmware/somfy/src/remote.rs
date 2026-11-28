@@ -14,11 +14,9 @@ use iohome::{
     frame::{Address, Frame},
     oneway::{Command, Controller, MANUFACTURER_SOMFY},
 };
+use t3::board::Radio;
 
-use crate::{
-    board::Radio,
-    storage::{Saved, Storage},
-};
+use crate::storage::{Saved, Storage};
 
 /// Number of blinds, i.e. remote identities. Raising it creates new identities on next boot.
 pub const BLINDS: usize = 2;
@@ -81,6 +79,7 @@ impl Remotes {
         self.remotes.iter()
     }
 
+    #[allow(clippy::large_stack_frames, reason = "holds the frames, flash and radio futures")]
     pub async fn send(&mut self, radio: &mut Radio, request: Request) {
         let remote = &mut self.remotes[request.blind];
         remote.send(radio, &mut self.storage, request.action).await;
@@ -135,6 +134,7 @@ impl Remote {
         self.next_sequence
     }
 
+    #[allow(clippy::large_stack_frames, reason = "holds the frames, flash and radio futures")]
     async fn send(&mut self, radio: &mut Radio, storage: &mut Storage, action: Action) {
         let exhausted = match action {
             Action::Unpair => self.next_sequence == u16::MAX,

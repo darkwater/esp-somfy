@@ -12,9 +12,9 @@
 use embassy_executor::Spawner;
 use embassy_time::Instant;
 use esp_backtrace as _;
-use esp_somfy::board::Board;
 use log::info;
 use screen::Screen;
+use t3::board::Board;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 

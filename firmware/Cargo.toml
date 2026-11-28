@@ -1,11 +1,12 @@
-[package]
-name         = "esp-somfy"
-version      = "0.1.0"
+[workspace]
+resolver = "3"
+members  = ["sniffer", "somfy", "t3"]
+
+[workspace.package]
 edition      = "2024"
 rust-version = "1.95"
-default-run  = "remote"
 
-[dependencies]
+[workspace.dependencies]
 esp-hal = { version = "~1.2.2", features = ["esp32", "log-04", "unstable"] }
 
 esp-rtos = { version = "0.4.0", features = ["embassy", "esp-alloc", "esp-radio", "esp32", "log-04"] }
@@ -32,6 +33,7 @@ iohome             = { path = "../iohome" }
 screen             = { path = "../screen", default-features = false }
 ssd1306            = { version = "0.10.0", features = ["async"] }
 static_cell        = "2.1.1"
+t3                 = { path = "t3" }
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]

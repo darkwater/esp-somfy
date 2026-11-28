@@ -8,19 +8,20 @@ Controls Somfy io-homecontrol blinds (paired with Situo io remotes) from a LilyG
 | --- | --- |
 | `iohome/` | io-homecontrol protocol, no hardware dependencies: `frame` (1W + 2W link layer), `crypto` (MAC, key wrap), `oneway` (commands, pairing) |
 | `screen/` | what the OLED shows: `Screen` (the whole display state) and how it's drawn; previews in the terminal (kitty graphics) |
-| `firmware/` | ESP32 firmware: `board`, `sx1276` (radio), `storage` (identities in flash), `remote` (one identity per blind), `console` (serial commands) |
-| `firmware/src/bin/remote.rs` | the remote: serial commands → radio, logs received frames |
-| `firmware/src/bin/sniffer.rs` | logs every frame, shows it on the OLED |
+| `firmware/` | ESP32 firmware workspace |
+| `firmware/t3/` | shared T3 board support: `board`, `sx1276` (radio), `display`, `wifi`, `nvs` (raw flash partition) |
+| `firmware/somfy/` | the remote: serial commands → radio, logs received frames; `remote` (one identity per blind), `storage` (identities in flash), `console` (serial commands) |
+| `firmware/sniffer/` | logs every frame, shows it on the OLED |
 | `captures/` | raw serial logs of Situo presses |
 
-They're separate crates (not a workspace) because the firmware's `.cargo/config.toml` forces xtensa + `build-std`, which breaks host tests.
+There are two workspaces: the host one at the root (`iohome`, `screen`) and `firmware/`, whose `.cargo/config.toml` forces xtensa + `build-std`, which would break host tests.
 
 ## Development
 
 - Toolchain: `espup install`, then `. ~/export-esp.sh` before building.
 - Protocol tests (host): `cd iohome && cargo +nightly test`
 - Display preview (host): `cargo +nightly run -p screen [-- 'some\ntext']` (kitty graphics protocol)
-- Flash + monitor: `cd firmware && ESPFLASH_PORT=/dev/serial/by-id/usb-1a86_… cargo run --release --bin remote`
+- Flash + monitor: `cd firmware && ESPFLASH_PORT=/dev/serial/by-id/usb-1a86_… cargo run --release -p somfy` (or `-p sniffer`)
 - The boards are ESP32 rev v1.1; `firmware/.cargo/config.toml` sets `ESP_HAL_CONFIG_MIN_CHIP_REVISION="100"`.
 - rust-analyzer: the `esp` toolchain ships none; use nightly's (`rustup which --toolchain nightly rust-analyzer`).
 - Opening the serial port resets the board (auto-reset circuit), which skips the rest of each identity's reserved block of 32 sequence numbers.

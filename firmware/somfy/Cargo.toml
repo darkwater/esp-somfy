@@ -1,0 +1,22 @@
+[package]
+name         = "somfy"
+version      = "0.1.0"
+edition.workspace      = true
+rust-version.workspace = true
+build        = "../build.rs"
+
+[dependencies]
+embassy-executor       = { workspace = true }
+embassy-time           = { workspace = true }
+esp-backtrace          = { workspace = true }
+esp-bootloader-esp-idf = { workspace = true }
+esp-rtos               = { workspace = true }
+log                    = { workspace = true }
+screen                 = { workspace = true }
+t3                     = { workspace = true }
+
+embassy-futures = { workspace = true }
+esp-hal         = { workspace = true }
+esp-println     = { workspace = true }
+heapless        = { workspace = true }
+iohome          = { workspace = true }

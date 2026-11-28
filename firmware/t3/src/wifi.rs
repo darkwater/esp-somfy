@@ -13,7 +13,7 @@ use esp_radio::wifi::{
 };
 use static_cell::StaticCell;
 
-const ENV: &str = include_str!("../../.env");
+const ENV: &str = include_str!("../../../.env");
 
 /// Max number of sockets open at the same time (DHCP uses one).
 const SOCKETS: usize = 4;

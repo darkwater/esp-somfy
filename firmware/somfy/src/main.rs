@@ -1,4 +1,4 @@
-//! Acts as an extra 1W remote. Commands come from the serial console (see `console.rs`);
+//! Acts as an extra 1W remote per Somfy io blind. Commands come from the serial console (see `console.rs`);
 //! while idle, received frames are logged like the sniffer does.
 
 #![no_std]
@@ -18,15 +18,19 @@ use core::fmt::Write;
 use embassy_executor::Spawner;
 use embassy_futures::select::{Either, select};
 use esp_backtrace as _;
-use esp_somfy::{
-    board::Board,
-    console::{self, Console},
-    display::Display,
+use log::info;
+use screen::Screen;
+use t3::{board::Board, display::Display};
+
+use crate::{
+    console::Console,
     remote::{Remotes, Request},
     storage::Storage,
 };
-use log::info;
-use screen::Screen;
+
+mod console;
+mod remote;
+mod storage;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
